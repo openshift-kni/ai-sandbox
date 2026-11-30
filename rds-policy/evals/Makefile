@@ -1,14 +1,10 @@
-.PHONY: setup preflight eval eval-repeat eval-view lint clean \
-	eval-openshell eval-openshell-recorded package-openshell-results \
-	openshell-view help
+.PHONY: setup preflight eval eval-repeat eval-view lint clean openshell-view help
 
 REPO_ROOT := $(abspath ../..)
 PROMPTFOO_PYTHON ?= $(REPO_ROOT)/.venv/bin/python
 export PROMPTFOO_PYTHON
 
 PROMPTFOO_EVAL_ARGS ?=
-PROMPTFOO_CONCURRENCY ?= 3
-SANDBOX_RESULTS_DIR ?= /sandbox/rds-eval-results
 OPENSHELL_RESULTS_DIR ?= $(CURDIR)/results/$(if $(strip $(OPENSHELL_SANDBOX)),$(OPENSHELL_SANDBOX),latest)
 
 setup: ## Install pinned eval dependencies (promptfoo + claude-agent-sdk)
@@ -38,32 +34,10 @@ eval-view: ## View eval results in browser
 
 lint: ## Lint Python assertion files and the OpenShell scripts
 	cd ../.. && uv run ruff check rds-policy/evals/assertions/
-	shellcheck scripts/*.sh
+	shellcheck scripts/*.sh sandbox/*.sh
 
 clean: ## Clear eval cache
 	npx promptfoo cache clear
-
-# ---- Targets below run inside the sandbox (started by `scripts/run.sh`) ----
-
-# run.sh sets the gateway URL and agent model at create, and attaches the
-# provider that holds the key (the sandbox sees only a placeholder).
-# Drop PROMPTFOO_CONCURRENCY to 1 if a run reports policy_denied with
-# "ambiguous shared socket ownership".
-eval-openshell: preflight
-	mkdir -p "$(SANDBOX_RESULTS_DIR)"
-	PROMPTFOO_DISABLE_TELEMETRY=1 \
-		npx promptfoo eval --no-cache --max-concurrency $(PROMPTFOO_CONCURRENCY) --output "$(SANDBOX_RESULTS_DIR)/promptfoo.json" $(PROMPTFOO_EVAL_ARGS)
-
-# Detached job: install, run, record the exit code for run.sh to poll.
-eval-openshell-recorded:
-	@mkdir -p "$(SANDBOX_RESULTS_DIR)"; \
-	{ $(MAKE) setup && $(MAKE) eval-openshell; } >"$(SANDBOX_RESULTS_DIR)/eval.log" 2>&1; \
-	printf '%s\n' "$$?" >"$(SANDBOX_RESULTS_DIR)/exit-code"
-
-package-openshell-results:
-	@mkdir -p "$(SANDBOX_RESULTS_DIR)"
-	@[ ! -d "$$HOME/.promptfoo" ] || cp -R "$$HOME/.promptfoo" "$(SANDBOX_RESULTS_DIR)/promptfoo-state"
-	@for path in /tmp/rds-merge-*; do [ ! -e "$$path" ] || cp -R "$$path" "$(SANDBOX_RESULTS_DIR)/"; done
 
 # ---- Host-side steps: one small script each in scripts/ ----
 

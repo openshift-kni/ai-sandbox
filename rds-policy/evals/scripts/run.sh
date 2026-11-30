@@ -11,8 +11,7 @@
 # Set OPENSHELL_SANDBOX to name the sandbox, otherwise rds-<MMDD-HHMMSS>.
 # Set PROMPTFOO_EVAL_ARGS='--filter-first-n 1' for a one-test smoke run.
 # Set OPENSHELL_IMAGE to override the sandbox image (default: the community
-# `base` image, which ships uv, Python 3.14 and node already). It is named in
-# full because OpenShell 0.1 no longer expands the short name `base`.
+# `base`, which ships uv, Python 3.14 and node already).
 # Set OPENSHELL_KEEP=1 to keep the sandbox after collecting, to look around in it.
 set -euo pipefail
 
@@ -76,7 +75,7 @@ openshell sandbox create --name "$name" --from "$image" \
 openshell sandbox exec --name "$name" --no-tty --workdir "$workdir" \
   --env PROMPTFOO_EVAL_ARGS="${PROMPTFOO_EVAL_ARGS:-}" \
   --env PROMPTFOO_CONCURRENCY="${PROMPTFOO_CONCURRENCY:-3}" \
-  -- sh -lc 'unset VIRTUAL_ENV; mkdir -p "$SANDBOX_RESULTS_DIR"; nohup make eval-openshell-recorded >/dev/null 2>&1 </dev/null & echo $! >"$SANDBOX_RESULTS_DIR/pid"; echo "eval started (pid $!)"' </dev/null || {
+  -- sh -lc 'mkdir -p "$SANDBOX_RESULTS_DIR"; nohup sh sandbox/job.sh >/dev/null 2>&1 </dev/null & echo $! >"$SANDBOX_RESULTS_DIR/pid"; echo "eval started (pid $!)"' </dev/null || {
   OPENSHELL_SANDBOX=$name "$here/clean.sh"
   exit 1
 }

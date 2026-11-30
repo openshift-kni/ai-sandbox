@@ -8,8 +8,8 @@ the real key on requests to the model gateway, so the agent never sees it.
 
 ## Prerequisites
 
-- OpenShell CLI and gateway version 0.0.116 or newer. A 0.1 gateway with the
-  Docker driver also needs Docker 28 or newer.
+- OpenShell CLI and gateway version 0.0.116 or newer (0.1 with Docker needs
+  Docker 28 or newer)
 - A registered gateway (`openshell gateway list`)
 - An Anthropic-compatible model gateway on HTTPS port 443 that serves the agent
   model and `claude-sonnet-5`, the judge
@@ -122,12 +122,10 @@ profile are not added to a global policy, so on a locked gateway the global
 policy itself must list the model gateway host with `protocol: rest`.
 
 `run.sh` creates the sandbox from the OpenShell community `base` image
-(`ghcr.io/nvidia/openshell-community/sandboxes/base:latest`, named in full
-because OpenShell 0.1 no longer expands `base`), which already ships uv,
-Python 3.14, node and git, so the run
-goes straight to `make setup`. Override with `OPENSHELL_IMAGE` if you need the
+(`ghcr.io/nvidia/openshell-community/sandboxes/base:latest`), which already
+ships uv, Python 3.14, node and git. Override with `OPENSHELL_IMAGE` if you need the
 gateway's own default (on `ooo`-provisioned gateways that is
 `quay.io/telco5gci/sandbox`, which has Python 3.13 and no uv, and will not work
 without reinstating an install step). Base also exports
-`VIRTUAL_ENV=/sandbox/.venv`; `run.sh` unsets it so `uv sync` uses the project's
-own venv.
+`VIRTUAL_ENV=/sandbox/.venv`; `sandbox/job.sh` unsets it so `uv sync` uses the
+project's own venv.
