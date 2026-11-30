@@ -82,8 +82,8 @@ If the download fails, `run.sh` keeps the sandbox and prints the retry. Finish i
 by hand:
 
 ```sh
-OPENSHELL_SANDBOX=rds-0918-1400 make openshell-collect
-OPENSHELL_SANDBOX=rds-0918-1400 make openshell-clean
+OPENSHELL_SANDBOX=<sandbox> make openshell-collect
+OPENSHELL_SANDBOX=<sandbox> make openshell-clean
 ```
 
 To watch a run started in another shell, or to leave one going overnight:
@@ -91,9 +91,9 @@ To watch a run started in another shell, or to leave one going overnight:
 ```sh
 make openshell-run &
 # eval output
-openshell sandbox exec --name rds-0918-1400 --no-tty -- tail -f /sandbox/rds-eval-results/eval.log
+openshell sandbox exec --name <sandbox> --no-tty -- tail -f /sandbox/rds-eval-results/eval.log
 # sandbox logs, including every network request
-openshell logs rds-0918-1400 --tail
+openshell logs <sandbox> --tail
 ```
 
 ## Results
