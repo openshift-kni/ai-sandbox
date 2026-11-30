@@ -11,7 +11,8 @@
 # Set OPENSHELL_SANDBOX to name the sandbox, otherwise rds-<MMDD-HHMMSS>.
 # Set PROMPTFOO_EVAL_ARGS='--filter-first-n 1' for a one-test smoke run.
 # Set OPENSHELL_IMAGE to override the sandbox image (default: the community
-# `base`, which ships uv, Python 3.14 and node already).
+# `base` image, which ships uv, Python 3.14 and node already). It is named in
+# full because OpenShell 0.1 no longer expands the short name `base`.
 # Set OPENSHELL_KEEP=1 to keep the sandbox after collecting, to look around in it.
 set -euo pipefail
 
@@ -20,7 +21,7 @@ evals=$(cd "$here/.." && pwd)
 repo=$(cd "$evals/../.." && pwd)
 name=${OPENSHELL_SANDBOX:-rds-$(date +%m%d-%H%M%S)}
 workdir=/tmp/$(basename "$repo")/rds-policy/evals
-image=${OPENSHELL_IMAGE:-base}
+image=${OPENSHELL_IMAGE:-ghcr.io/nvidia/openshell-community/sandboxes/base:latest}
 
 [ "${#name}" -le 19 ] || {
   echo "sandbox name '$name' is over 19 characters" >&2
