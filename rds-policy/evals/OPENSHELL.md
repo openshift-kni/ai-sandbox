@@ -90,7 +90,10 @@ To watch a run started in another shell, or to leave one going overnight:
 
 ```sh
 make openshell-run &
-openshell sandbox exec --name rds-0918-1400 --no-tty -- tail -n 30 /sandbox/rds-eval-results/eval.log
+# eval output
+openshell sandbox exec --name rds-0918-1400 --no-tty -- tail -f /sandbox/rds-eval-results/eval.log
+# sandbox logs, including every network request
+openshell logs rds-0918-1400 --tail
 ```
 
 ## Results
