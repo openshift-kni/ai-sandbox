@@ -64,9 +64,9 @@ spec:
   - name: insecure-ssl
     value: 'true'
   - name: evaluation-image
-    value: quay.io/ecosystem-appeng/agent-eval-harness:v5.1-runner@sha256:cea565bf0df3e40389b59d623d9ffc3c28aeee3e31781ca6057860ae3c885baf
+    value: quay.io/ecosystem-appeng/agent-eval-harness:v5.2-runner@sha256:5f02a073a08fed87a7293d418d2f066686937d25a92beed8bc63d5ca156be584
   - name: trial-image
-    value: quay.io/ecosystem-appeng/agent-eval-harness:v5.1-trial@sha256:f8df7e7bcc9d7e8ac58f3959976372773198238b1f43e13302f843f147cb8be7
+    value: quay.io/ecosystem-appeng/agent-eval-harness:v5.2-trial@sha256:a7c77f9ee17ba5ab0424308bc531b79804c81e99c189ac3c0b72902232804b65
   - name: tiers
     value: '1'
   - name: persist
