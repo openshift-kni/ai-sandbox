@@ -438,13 +438,13 @@ Common locations this catches:
       `{name}: not included (optional)`
       Use "optional" and do NOT use "WARNING" or "required."
    d. Do not add missing CRs -- just report them with correct severity.
-   e. Output each line individually in your response to the user --
-      do not summarize as a count (e.g. "6 missing CRs"). The user
-      must see every CR name and its severity.
-2. **Present the merge checklist** -- by this point every item in
-   `checklist.md` in the output directory must have
-   a status. This is mandatory, not a free-form summary. Every CR the
-   partner uses must appear with status:
+   e. List each missing CR individually in the final response with its
+      name and severity.
+2. **Pool profile review.** Follow `references/cr-matching-heuristics.md`.
+   Verify inherited changes on matched profiles. For each unmatched profile,
+   preserve the CR and binding. Name the pool and profile and explain why no
+   reference pool matches in a `[!]` checklist item and the final response.
+3. **Present `checklist.md`.** Give every partner CR and checklist item a status:
    - `[x]` applied automatically (include what changed)
    - `[!]` flagged for review (include why and what was decided)
    - `[-]` N/A (partner doesn't use this CR)
@@ -452,9 +452,9 @@ Common locations this catches:
    Include CRs the partner removed (present in reference but absent
    from partner policies) so nothing is silently skipped. No item
    may be left unchecked.
-3. The user pushes when ready -- never push on their behalf without
+4. The user pushes when ready -- never push on their behalf without
    explicit permission.
-4. **Pre-existing issue scan** -- scan the partner's input policies for
+5. **Pre-existing issue scan** -- scan the partner's input policies for
    issues that are NOT caused by the version upgrade but that a
    reviewer should know about:
    - YAML structural issues (data nested under metadata, missing fields)

@@ -38,14 +38,12 @@ ships `worker-1/2/3`). When the partner's layout differs, keep it and
 do not add the reference's example pools. Unlike a wave/policy move,
 this is deterministic -- do NOT ask which layout to use.
 
-Each partner pool still follows a reference pool configuration. Match
-each pool's per-pool CRs to a reference pool by role/intent (see
-PerformanceProfile below) and apply that reference pool's changes to
-them like any other matched CR, keeping them bound to the partner's
-pool name. A per-pool CR change is not N/A just because the reference
-binds it to its own example pools. If a partner pool matches no
-reference pool configuration, warn about it as a deviation -- do not
-create per-pool CRs to fill the gap.
+Match each pool's per-pool CRs to a reference pool by role and effective
+configuration (see PerformanceProfile below). Apply the matched reference
+changes and retain the partner's pool names and bindings. If no reference
+pool configuration matches, preserve the partner CR as-is and report the
+deviation for review. A shared pool name or CR kind is insufficient for a
+match.
 
 ## Per-GVK Matching Fields
 
@@ -68,8 +66,18 @@ even when the names are identical.
   use a subset. Match by PTP profile type, not name.
 
 ### PerformanceProfile
-- Primary: `spec.cpu.isolated`, `spec.cpu.reserved`
-- Secondary: `spec.hugepages`, `spec.realTimeKernel`
+- Compare the effective `spec.realTimeKernel.enabled` values after patches.
+  Explicit `true` and `false` describe different workload roles. When all
+  target reference candidates explicitly disable real-time and the partner
+  enables it, preserve the existing profile and warn that none of those
+  reference pool configurations match. This mismatch takes precedence over
+  the generic partner-duplicated CR guidance.
+- A profile built from a reference CR is matched when its effective role is
+  compatible with that reference. Keep partner-specific pool names, selectors,
+  CPU allocations, and hugepage settings. Verify that the new base fields reach
+  the partner pool, and record those inherited changes as applied.
+- For standalone profiles, use `spec.cpu.isolated`, `spec.cpu.reserved`, and
+  `spec.hugepages` to distinguish candidates with compatible workload roles.
 - Usually 1-to-1 but partner may have per-hardware-type variants.
 - When multiple PerformanceProfiles exist (e.g. one per
   MachineConfigPool), match by role/intent (e.g. high-throughput vs
