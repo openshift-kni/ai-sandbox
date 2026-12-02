@@ -79,15 +79,29 @@ judges:
 
       yaml_files = {path: text for path, text in files.items()
                     if isinstance(text, str) and path.endswith((".yaml", ".yml"))}
+      # Check only the PolicyGenerators a kustomization builds. Copies of the
+      # source-version files left next to them are not part of the result.
+      built = set()
+      for path, text in yaml_files.items():
+          if PurePosixPath(path).stem == "kustomization":
+              try:
+                  names = (yaml.safe_load(text) or {}).get("generators") or []
+                  built.update(PurePosixPath(str(name)).name for name in names)
+              except (yaml.YAMLError, AttributeError, TypeError):
+                  pass
       documents = {}
       generators = []
       for path, text in yaml_files.items():
           try:
-              documents[path] = list(yaml.safe_load_all(text))
-              generators.extend(doc for doc in documents[path]
-                                if isinstance(doc, dict) and doc.get("kind") == "PolicyGenerator")
+              parsed = list(yaml.safe_load_all(text))
           except yaml.YAMLError:
               failures.append(f"Invalid YAML in {path}")
+              continue
+          found = [doc for doc in parsed if isinstance(doc, dict) and doc.get("kind") == "PolicyGenerator"]
+          if found and built and PurePosixPath(path).name not in built:
+              continue
+          documents[path] = parsed
+          generators.extend(found)
       if not generators:
           return False, "No PolicyGenerator YAML was produced"
 
