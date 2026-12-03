@@ -75,8 +75,6 @@ from upstream fixes and improvements to the source CR.
 Detection: during matching, if a partner manifest's GVK and key fields
 closely match a reference source CR but the path or resource name
 differs, it may be a duplicate.
-For a per-pool PerformanceProfile, first confirm that its effective real-time
-setting matches the candidate using the [matching rules](cr-matching-heuristics.md#performanceprofile).
 
 Action: flag it and suggest migrating back to the reference source CR
 with patches for their customizations. Present the diff between their
