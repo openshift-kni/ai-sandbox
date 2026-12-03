@@ -7,13 +7,14 @@ execution:
   max_budget_usd: 4.0
 runner:
   type: claude-code
+  effort: high
   plugin_dirs:
     - ../../../rh-telco
   settings:
     permission_mode: bypassPermissions
 models:
-  skill: gemini-2.5-pro
-  judge: gemini-2.5-pro
+  skill: anthropic/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
+  judge: anthropic:/rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
 dataset:
   path: cases
   workspace:
@@ -214,6 +215,7 @@ judges:
       return not failures, ", ".join(failures) or "Artifact requirements satisfied"
   - name: case_rubric
     type: llm
+    reasoning_effort: high
     if: annotations.get('rubrics', [])[1:]
     verdict: tool
     max_tokens: 65536
@@ -245,6 +247,7 @@ judges:
       {{ outputs.files }}
   - name: single_rubric
     type: llm
+    reasoning_effort: high
     if: annotations.get('rubrics') and not annotations['rubrics'][1:]
     verdict: tool
     max_tokens: 65536
@@ -269,6 +272,7 @@ judges:
       {{ outputs.files }}
   - name: pairwise
     type: llm
+    reasoning_effort: high
     verdict: tool
     prompt: |
       Compare the two sets of RDS policy update artifacts for the same request.
