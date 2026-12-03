@@ -20,7 +20,7 @@ evals=$(cd "$here/.." && pwd)
 repo=$(cd "$evals/../.." && pwd)
 name=${OPENSHELL_SANDBOX:-rds-$(date +%m%d-%H%M%S)}
 workdir=/tmp/$(basename "$repo")/rds-policy/evals
-image=${OPENSHELL_IMAGE:-base}
+image=${OPENSHELL_IMAGE:-ghcr.io/nvidia/openshell-community/sandboxes/base:latest}
 
 [ "${#name}" -le 19 ] || {
   echo "sandbox name '$name' is over 19 characters" >&2
@@ -75,7 +75,7 @@ openshell sandbox create --name "$name" --from "$image" \
 openshell sandbox exec --name "$name" --no-tty --workdir "$workdir" \
   --env PROMPTFOO_EVAL_ARGS="${PROMPTFOO_EVAL_ARGS:-}" \
   --env PROMPTFOO_CONCURRENCY="${PROMPTFOO_CONCURRENCY:-3}" \
-  -- sh -lc 'unset VIRTUAL_ENV; mkdir -p "$SANDBOX_RESULTS_DIR"; nohup make eval-openshell-recorded >/dev/null 2>&1 </dev/null & echo $! >"$SANDBOX_RESULTS_DIR/pid"; echo "eval started (pid $!)"' </dev/null || {
+  -- sh -lc 'mkdir -p "$SANDBOX_RESULTS_DIR"; nohup sh sandbox/job.sh >/dev/null 2>&1 </dev/null & echo $! >"$SANDBOX_RESULTS_DIR/pid"; echo "eval started (pid $!)"' </dev/null || {
   OPENSHELL_SANDBOX=$name "$here/clean.sh"
   exit 1
 }
