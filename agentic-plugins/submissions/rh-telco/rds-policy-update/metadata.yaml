@@ -1,7 +1,7 @@
 schema_version: '1.0'
 name: rds-policy-update
 plugin_name: rh-telco
-description: Fixture-backed RDS 4.18 to 4.20 policy upgrade evaluations for RAN and Core.
+description: Fixture-backed RDS 4.18 to 4.20 policy upgrade evaluations for RAN.
 version: 0.1.0
 eval_engine: aeh
 aeh_mode: pairwise
