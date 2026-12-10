@@ -79,6 +79,20 @@ See the
 [rds-policy-update docs](https://github.com/openshift-kni/ai-sandbox/blob/main/rds-policy/README.md#quick-start)
 for the full prerequisites, what a run does, and the validation hook.
 
+## Support
+
+This plugin is a
+[Developer Preview](https://access.redhat.com/support/offerings/devpreview),
+so it isn't meant for production use. Support is best effort through
+[GitHub issues](https://github.com/openshift-kni/ai-sandbox/issues); you
+can't open a Red Hat support case for it. Report security issues to
+[Red Hat Product Security](https://access.redhat.com/security/team/contact)
+instead of opening an issue.
+
+We can help with installing and removing the plugin, its packaging, and
+mistakes in the skill content. The agent or IDE you run it in and the
+model's answers are out of scope.
+
 ## Development
 
 The source, design docs, and evals are in
