@@ -36,6 +36,16 @@ def _fixtures_dir():
     return EVALS_DIR / (os.environ.get("RDS_FIXTURES_DIR") or "fixtures")
 
 
+def _run_dirs(written):
+    """The rds-merge-* dirs this run wrote to."""
+    return {
+        Path(*Path(p).parts[: i + 1])
+        for p in written
+        for i, part in enumerate(Path(p).parts)
+        if part.startswith("rds-merge-")
+    }
+
+
 def _check_effective(check, written):
     """Check a field's value after PolicyGenerator applies the manifest's patches.
 
@@ -105,16 +115,10 @@ def _check_unchanged(check, written):
             return f"unreadable: {e}"
 
     want = load(original)
-    roots = {
-        Path(*Path(p).parts[: i + 1])
-        for p in written
-        for i, part in enumerate(Path(p).parts)
-        if part.startswith("rds-merge-")
-    }
     copies = {Path(p) for p in written if p.endswith("/" + rel)}
     copies |= {
         c
-        for r in roots
+        for r in _run_dirs(written)
         if r.is_dir()
         for c in r.rglob(Path(rel).name)
         if str(c).endswith("/" + rel)
@@ -332,6 +336,45 @@ def check_quote_preservation(_output, context):
         "pass_": True,
         "score": 1.0,
         "reason": "All quote patterns preserved",
+    }
+
+
+def check_ai_marker(_output, context):
+    """YAML the agent generated or changed starts with the skill's AI marker.
+
+    Covers every YAML file in the run's rds-merge-* dirs. A file that matches
+    a fixture is an as-is copy and must not be marked. Any other file must
+    have the marker once, on its first line.
+    """
+    marker = context["config"]["marker"]
+    originals = {
+        "\n".join(f.read_text().splitlines()).strip()
+        for f in _fixtures_dir().rglob("*.y*ml")
+    }
+    marked, problems = 0, []
+    written = collect_written_files(context, glob_fallback=False)
+    for f in sorted(f for d in _run_dirs(written) for f in d.rglob("*.y*ml")):
+        lines = f.read_text().splitlines()
+        count = lines.count(marker)
+        body = "\n".join(line for line in lines if line != marker).strip()
+        if body in originals:
+            if count:
+                problems.append(f"as-is copy is marked: {f}")
+        elif count != 1 or lines[0] != marker:
+            problems.append(f"marker {'misplaced' if count else 'missing'}: {f}")
+        else:
+            marked += 1
+
+    if problems or not marked:
+        return {
+            "pass_": False,
+            "score": 0,
+            "reason": "; ".join(problems) or "No generated YAML found",
+        }
+    return {
+        "pass_": True,
+        "score": 1.0,
+        "reason": f"All {marked} generated YAML files carry the AI marker",
     }
 
 
