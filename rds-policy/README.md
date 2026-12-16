@@ -122,6 +122,8 @@ make build
 
 ## Docs
 
+- [FIELD_GUIDE.md](docs/FIELD_GUIDE.md) — for Red Hat field teams: approved models, access control, output review and handoff, reporting problems
 - [DESIGN.md](docs/DESIGN.md) — architecture and design
 - [EVAL.md](docs/EVAL.md) — eval plan and framework
+- [EVAL_AUTOMATION.md](docs/EVAL_AUTOMATION.md) — proposal for scheduled eval runs and a results trend record
 - [HOOKS.md](docs/HOOKS.md) — validation hook details and what it catches
