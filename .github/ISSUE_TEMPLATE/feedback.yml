@@ -1,7 +1,6 @@
 name: Plugin or skill feedback
 description: Report wrong output, an inaccurate change, dropped content, a validation failure, or an install problem with a plugin or skill from this repo.
 title: "[feedback] "
-labels: ["kind/bug"]
 body:
   - type: markdown
     attributes:
