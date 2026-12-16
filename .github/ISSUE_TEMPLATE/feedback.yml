@@ -1,0 +1,167 @@
+name: Plugin or skill feedback
+description: Report wrong output, an inaccurate change, dropped content, a validation failure, or an install problem with a plugin or skill from this repo.
+title: "[feedback] "
+labels: ["kind/bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### ⚠️ This repository is public
+
+        **Anyone on the internet can read this issue,** including its comments, attachments and edit history. Text you edit out later stays in the edit history until that revision is deleted.
+
+        **Don't include sensitive information.** That covers:
+
+        - Pull secrets, registry credentials, kubeconfigs, tokens, passwords, API keys and base64-encoded Secret data
+        - SSH keys, TLS private keys, certificates and CA bundles
+        - BMC or Redfish addresses and credentials
+        - Hostnames, domains, IP addresses, subnets, VLAN IDs and MAC addresses
+        - Cluster, site, customer, project or namespace names, email addresses, and the URLs of private Git repositories or registries (these sometimes carry a token)
+        - Full policy files, session transcripts or logs, which often contain the items above
+
+        Replace real values with placeholders such as `<cluster-name>`, `192.0.2.10` or `example.com`. If the problem only shows up with your real configuration, describe its structure in words, for example "a PolicyGenerator patch on PerformanceProfile under `spec.cpu`".
+
+        If you post something sensitive by mistake, rotate the credential right away and assume someone has already copied it. Then edit it out and delete the old revision from the edit history, or ask a maintainer in this issue to do it.
+
+        Report security vulnerabilities to [Red Hat Product Security](https://access.redhat.com/security/team/contact), not here. The rh-telco plugin is a Developer Preview with best-effort support, so you can't open a Red Hat support case for it.
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before you submit
+      options:
+        - label: I understand this issue is public.
+          required: true
+        - label: I removed or replaced all sensitive information listed above.
+          required: true
+
+  # When a new plugin, skill or hook ships from this repo, add it here, and
+  # check the telco-specific fields below (use-case, workflow) and the
+  # Developer Preview note above still read correctly.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Which plugin or skill?
+      options:
+        - "rh-telco: rds-policy-update skill"
+        - "rh-telco: PolicyGenerator validation hook"
+        - "rh-telco: the plugin as a whole, or not sure which part"
+        - Other (name it below)
+    validations:
+      required: true
+
+  - type: input
+    id: component-other
+    attributes:
+      label: Other plugin or skill
+      description: Only if you picked Other above.
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: What kind of problem is it?
+      options:
+        - Wrong or misleading output or explanation
+        - Inaccurate change to my configuration (wrong value, wrong item matched, my value overwritten)
+        - My content is missing from the output (custom CR, patch, overlay or hub template dropped)
+        - Validation failure or syntax error in the output
+        - Missing or wrong warning (for example, a required CR not flagged)
+        - Skill didn't trigger, or did the wrong task
+        - Install, update or packaging problem
+        - Something else
+    validations:
+      required: true
+
+  - type: dropdown
+    id: use-case
+    attributes:
+      label: Telco use case
+      options:
+        - Telco RAN
+        - Telco Core
+        - Not sure
+        - Doesn't apply
+
+  - type: input
+    id: versions
+    attributes:
+      label: OpenShift versions
+      description: If relevant, the versions you gave the skill, for example the current and target versions for rds-policy-update.
+      placeholder: "4.18 to 4.20"
+
+  - type: dropdown
+    id: workflow
+    attributes:
+      label: Which rds-policy-update step were you on?
+      options:
+        - EXPLAIN (what changed between versions)
+        - MERGE (updating my policies)
+        - VALIDATE (dry run against the hub)
+        - Not sure
+        - Doesn't apply (different skill, or install problem)
+
+  - type: dropdown
+    id: install-method
+    attributes:
+      label: How did you install it?
+      options:
+        - Claude Code plugin
+        - Lola
+        - Local checkout (claude --plugin-dir)
+        - Other
+
+  - type: input
+    id: environment
+    attributes:
+      label: Plugin version, agent and model
+      description: The skill version is `metadata.version` in SKILL.md. Include the agent (for example, Claude Code) and its version, and the model if you know it.
+      placeholder: "rds-policy-update 0.0.1, Claude Code 2.1.0, Claude Opus 4.8"
+
+  - type: textarea
+    id: prompt
+    attributes:
+      label: What did you ask?
+      description: Your prompt, with paths, repo URLs and names replaced by placeholders. Repo URLs sometimes include a token, so never paste one as is.
+      placeholder: "upgrade my policies from 4.18 to 4.20, the policy source is ./<partner-repo>"
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened?
+      description: Name the CRs, fields or files involved, for example "PtpConfig `spec.profile[0].ptp4lOpts` was reset to the reference value". File names often contain site or cluster names, so replace those with placeholders.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+
+  - type: textarea
+    id: snippet
+    attributes:
+      label: Minimal redacted YAML (optional)
+      description: The smallest snippet that shows the problem, such as one PolicyGenerator entry or one source CR. Don't paste whole files. Check it again for the sensitive items listed at the top.
+      render: yaml
+
+  - type: textarea
+    id: errors
+    attributes:
+      label: Error output (optional)
+      description: For validation failures, the relevant lines from `kustomize build` or `oc apply --dry-run`. This output often includes file paths with your username, policy names that contain site or cluster names, and CR content, so remove those first.
+      render: shell
+
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often does it happen?
+      description: The skill's output can differ between runs, so this helps us reproduce it.
+      options:
+        - Every run
+        - Some runs
+        - Once so far
+        - Didn't try again
