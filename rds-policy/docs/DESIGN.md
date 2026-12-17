@@ -345,8 +345,8 @@ The agent must run under **OpenShift LightSpeed (OLS)** in production. OLS is th
 The agent's capabilities are packaged using open standards so they are portable across any compatible harness — not locked to a specific runtime:
 
 - **Agent Skills** ([agentskills.io](https://agentskills.io) open standard) — Agent capabilities (EXPLAIN, MERGE, VALIDATE) are defined as Skills following the open standard. Skills are portable artifacts — a filesystem or container that any compatible harness can absorb, the same way you hook up an MCP server today.
-- **MCP servers** — Tool integrations (K8s API, Git, PolicyGenerator) are exposed as MCP servers, portable across any MCP-compatible harness.
-- **A2A protocol** — The agent exposes its capabilities via A2A for discovery and orchestration by external systems.
+- **MCP servers** (design option, not used by the skill) — Tool integrations (K8s API, Git, PolicyGenerator) are exposed as MCP servers, portable across any MCP-compatible harness.
+- **A2A protocol** (design option, not used by the skill) — The agent exposes its capabilities via A2A for discovery and orchestration by external systems.
 
 The skill ships in the `rh-telco` plugin. The Claude Code plugin adds a `kustomize build` validation hook; Lola installs the skill without it. The skill needs no MCP servers and doesn't use A2A. It runs `podman`, `oc` and `kustomize` directly.
 
