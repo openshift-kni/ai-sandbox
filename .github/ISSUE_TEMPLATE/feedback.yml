@@ -9,7 +9,7 @@ body:
 
         **Anyone on the internet can read this issue,** including its comments, attachments and edit history. Even if you remove text in a later edit the original content stays in the edit history until that revision is deleted.
 
-        **Don't include sensitive information.** That covers:
+        **Don't include sensitive information.** For example:
 
         - Pull secrets, registry credentials, kubeconfigs, tokens, passwords, API keys and base64-encoded Secret data
         - SSH keys, TLS private keys, certificates and CA bundles
