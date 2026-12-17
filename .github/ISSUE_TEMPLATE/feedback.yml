@@ -113,7 +113,7 @@ body:
     id: environment
     attributes:
       label: Plugin version, agent and model
-      description: The skill version is `metadata.version` in SKILL.md. Include the agent (for example, Claude Code) and its version, and the model if you know it.
+      description: The skill version is `metadata.version` in SKILL.md. Include the agent (for example, Claude Code) and its version, and the model.
       placeholder: "rds-policy-update 0.0.1, Claude Code 2.1.0, Claude Opus 4.8"
 
   - type: textarea
