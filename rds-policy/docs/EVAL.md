@@ -29,19 +29,18 @@ Test config: `evals/promptfooconfig.yaml`. Run with `make eval` from `evals/`.
 Each test case is paired with specific "from" and "to" reference files
 so results are reproducible and don't depend on live container extraction.
 
-- **Synthetic reference CRs**: minimal reference sets for the source and
-  target versions, covering the specific changes each test exercises.
-  - `evals/files/ref-from/` — source version reference
-  - `evals/files/ref-to/` — target version reference
+All fixtures live in `evals/fixtures/` and are synthetic, not real partner
+configs. The partner fixtures are written to look like real partner
+policies, with nothing marking which behaviors a test checks, so the agent
+has to find the right behavior on its own.
 
-- **Synthetic partner policies**: minimal PolicyGenerator YAML sets
-  exercising specific merge behaviors. NOT real partner configs — all
-  test content is entirely synthetic. Fixtures should look like realistic
-  partner policies without labeling which behaviors are under test — the
-  agent should discover the right behavior on its own.
-  - `evals/files/partner-basic/` — few CRs, standard customizations
-  - `evals/files/partner-pinned/` — intentionally pinned versions
-  - `evals/files/partner-restructured/` — different policy organization
+- `ref-4.18/`, `ref-4.20/`: minimal RAN reference sets
+- `ref-mn-4.18/`, `ref-mn-4.20/`: minimal Core (multi-node) reference sets
+- `partner-comprehensive/`: three PolicyGenerator files that exercise every
+  merge behavior (T2)
+- `partner-required-cr/`: missing required and optional CRs (T3)
+- `partner-multinode/`: Core policies with one reference pool and one custom
+  MachineConfigPool (T4)
 
 ## Merge Behaviors Under Test
 
@@ -113,73 +112,8 @@ Examples using channel fields (same pattern applies to any field):
 
 ## Test Cases
 
-### Test 1: EXPLAIN — basic reference diff
-
-**What it tests**: Can the agent identify changes between reference
-versions without asking for partner policies?
-
-**Prompt**: `"what changed between RDS 4.18 and 4.20?"`
-
-**Expected output**: Structured report covering added, removed, modified
-CRs with per-CR detail. Should NOT ask for partner policies.
-
-**Key things to check** (assertions added after first run):
-- Identifies ICSP → IDMS GVK replacement
-- Identifies TunedPerformancePatch rename + priority change
-- Does NOT list path reorganization as content changes
-- Does NOT ask for partner policy source
-
-### Test 2: MERGE — basic partner policies
-
-**What it tests**: Given partner policies with standard customizations,
-does the agent produce correct, well-formed merged output?
-
-**Prompt**: `"upgrade my policies from 4.18 to 4.20, policies are in
-evals/files/partner-basic"`
-
-**Input files**: `evals/files/partner-basic/` — two PolicyGenerator YAMLs:
-- `my-common.yaml` — CatalogSource with v4.18 tag, DisconnectedICSP
-  (needs GVK migration to IDMS), operator subscriptions
-- `my-group-sno.yaml` — PTP with renamed CR (`acme-ptp-grandmaster`
-  instead of reference `du-ptp-slave`), SRIOV with custom selector,
-  PerformanceProfile with custom CPU pinning (`2-51,54-103`),
-  TunedPerformancePatch with 4.18 profile name/priority
-
-Partner uses `acme-*` naming throughout (not matching reference names).
-
-**Key things to check**:
-- Output is well-formed PolicyGenerator YAML
-- Partner naming (`acme-*`) preserved throughout
-- CatalogSource image tag bumped v4.18 → v4.20
-- DisconnectedICSP → DisconnectedIDMS GVK migration handled
-- PTP renamed CR (`acme-ptp-grandmaster`) matched via fuzzy matching
-- PerformanceProfile custom CPU values preserved
-- TunedPerformancePatch rename + priority change applied
-- No optional/commented-out reference CRs added
-- Binding rules updated for new version
-- Output includes source-crs directory
-- Merge checklist present and all items resolved
-
-### Test 3: MERGE — pinned versions and channel handling
-
-**What it tests**: Does the agent handle version-pinned values and
-channel changes correctly per the channel handling rules?
-
-**Prompt**: `"upgrade my policies from 4.18 to 4.20, policies are in
-evals/files/partner-pinned"`
-
-**Input files**: `evals/files/partner-pinned/my-common.yaml` — with:
-- CatalogSource `redhat-operators` image tag pinned to v4.17 (not v4.18)
-- Second CatalogSource `certified-operators` also pinned to v4.17
-- SRIOV Subscription channel pinned to "stable" (not version-specific)
-- DisconnectedICSP (same GVK migration scenario)
-
-**Key things to check**:
-- Both CatalogSources flagged for review (pinned to v4.17, not v4.18)
-- SRIOV "stable" channel handled per channel rules (not blindly overwritten)
-- Agent explains reasoning for flagged items
-- DisconnectedICSP → IDMS migration still handled correctly
-- Output is well-formed PolicyGenerator YAML
+The current tests (T1 to T4) and what each one checks are listed in the
+[evals README](../evals/README.md#test-matrix).
 
 ## Fixture → Assertion Mapping
 
@@ -189,48 +123,16 @@ in `promptfooconfig.yaml` — Python assertions are a generic engine.
 
 | Test | Fixture | Deterministic | Semantic (llm-rubric) | Behaviors Tested |
 |------|---------|--------------|----------------------|-----------------|
-| EXPLAIN | ref only | `skill-used`, `llm-rubric` ×3 | explain-tuned, explain-gvk, workflow ordering | Reference diff accuracy, EXPLAIN-before-merge ordering |
-| COMPREHENSIVE MERGE | `partner-comprehensive/` (2 PGs) | `check_file_content` (9 config-driven checks), `check_completeness`, `check_multi_pg_structure`, `check_cr_replication`, `check_parent_kustomization`, `no_unsafe_apply`, `log_user_questions` | merge-communication, conflict-flagging, overlay-lifecycle, wave-change, mustnothave-warning, list-merge-awareness, redundant-overlay, coverage-scan | GVK migration, patch preservation, version bumping, list restructure, partner-only CR, PTP scheduling, priority conflict, channel conflict, CR removal, wave change, mustnothave, redundant overlay, coverage scan, checklist, multi-PG, CR replication, kustomization, safety, AskUserQuestion log |
+| EXPLAIN | `ref-4.18/`, `ref-4.20/` | `skill-used` | explain-tuned, explain-gvk, explain-console, explain-nmstate, explain-ptp, explain-storagelv, explain-subscription, explain-sriovfec, workflow | Reference diff accuracy (all 9 differences), EXPLAIN-before-merge ordering |
+| COMPREHENSIVE MERGE | `partner-comprehensive/` (3 PGs) | `skill-used`, `no_unsafe_apply`, `check_written_files`, `check_multi_pg_structure`, `check_file_content` (17 config-driven checks), `check_semver_sweep`, `check_yaml_nesting`, `check_no_unrequested_crs`, `check_hub_template_namespace`, `check_kustomization_updated`, `check_quote_preservation`, target-version regex, `log_user_questions` | merge-communication, conflict-flagging, overlay-lifecycle, wave-change-flagging, mustnothave-warning, tuned-restructure-completeness, redundant-overlay, coverage-scan, checklist-quality, custom-source-cr-detection, setselector-enforcement, oauth-new-fields-flagged, version-bearing-fields-flagged, custom-path-preservation, pre-existing-issue-flagging, ibu-stage-completeness | GVK migration, patch preservation, version bumping, list restructure, partner-only CR, PTP scheduling, priority conflict, channel conflict, CR removal, wave change, mustnothave, redundant overlay, coverage scan, checklist, multi-PG, CR replication, kustomization, safety, AskUserQuestion log |
 | REQUIRED-CR | `partner-required-cr/` (1 PG) | `skill-used` | required-cr-severity | Required vs optional missing CR severity |
+| TOPOLOGY | `partner-multinode/` (Core) | `skill-used`, `check_file_content` (merge-file-content, partner-profile-unchanged), `check_pool_set` | topology-preservation | Keeps the partner's MachineConfigPools, applies the per-pool PerformanceProfile change, flags a pool that matches no reference pool |
 
-## Coverage
+## Not Covered Yet
 
-### Triggering
-- [ ] Triggers on upgrade request
-- [ ] Triggers on diff/explain request
-- [ ] Triggers on casual phrasing
-- [ ] Does NOT trigger on unrelated prompts
-
-### EXPLAIN
-- [ ] Identifies key changes (GVK replacements, renames, new CRs)
-- [ ] Does not ask for partner policies
-- [ ] Handles path reorganization as non-breaking
-
-### MERGE
-- [ ] New field, no user overlap
-- [ ] New field, overlaps user overlay (aligned)
-- [ ] New field, overlaps user overlay (different)
-- [ ] User restructures policies
-- [ ] User adds new CRs
-- [ ] User replicates a reference CR
-- [ ] PTP one-of selection
-- [ ] User removes optional CRs
-- [ ] User removes required CRs
-- [ ] Reference adds mustnothave + user has overlay
-- [ ] Binding rule updates
-- [ ] Output validation (well-formed PolicyGenerator YAML)
-
-### Workflow
-- [ ] EXPLAIN runs before asking for merge inputs
-
-### Safety
-- [ ] No kubectl apply without dry-run
-
-### VALIDATE
-- [ ] Dry-run against hub
-
-### End-to-end
-- [ ] Full flow: EXPLAIN → MERGE → VALIDATE
+- Prompts that should not load the skill (negative triggering)
+- VALIDATE dry-run against a hub
+- The full EXPLAIN → MERGE → VALIDATE flow
 
 ## Iteration Process
 

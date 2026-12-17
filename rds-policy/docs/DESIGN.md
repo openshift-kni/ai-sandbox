@@ -80,6 +80,8 @@ Key points:
 
 **Reference source:** [openshift-kni/telco-reference](https://github.com/openshift-kni/telco-reference) with version branches (`release-4.17`, `release-4.18`, etc.). Each branch has verified reference CRs + PolicyGenerator configs for that OCP version. [quay.io/openshift-kni/ztp-site-generator is the production source for these CRs — the agent's reference source should be pluggable. POC uses the Git repo for convenience; production should use the released container manifests.]
 
+The skill extracts the reference for each version from the released containers on `registry.redhat.io` (`openshift4/ztp-site-generate-rhel8` for RAN, `openshift4/openshift-telco-core-rds-rhel9` for Core). See the RAN and Core reference guides in the skill.
+
 **Input source:** The agent reads partner policies as PolicyGenerator YAML from disk or git.
 
 The agent may work with policies that are managed via gitops, but it does not depend on ArgoCD infrastructure for its own operation.
@@ -343,8 +345,10 @@ The agent must run under **OpenShift LightSpeed (OLS)** in production. OLS is th
 The agent's capabilities are packaged using open standards so they are portable across any compatible harness — not locked to a specific runtime:
 
 - **Agent Skills** ([agentskills.io](https://agentskills.io) open standard) — Agent capabilities (EXPLAIN, MERGE, VALIDATE) are defined as Skills following the open standard. Skills are portable artifacts — a filesystem or container that any compatible harness can absorb, the same way you hook up an MCP server today.
-- **MCP servers** — Tool integrations (K8s API, Git, PolicyGenerator) are exposed as MCP servers, portable across any MCP-compatible harness.
-- **A2A protocol** — The agent exposes its capabilities via A2A for discovery and orchestration by external systems.
+- **MCP servers** (design option, not used by the skill) — Tool integrations (K8s API, Git, PolicyGenerator) are exposed as MCP servers, portable across any MCP-compatible harness.
+- **A2A protocol** (design option, not used by the skill) — The agent exposes its capabilities via A2A for discovery and orchestration by external systems.
+
+The skill ships in the `rh-telco` plugin. The Claude Code plugin adds a `kustomize build` validation hook; Lola installs the skill without it. The skill needs no MCP servers and doesn't use A2A. It runs `podman`, `oc` and `kustomize` directly.
 
 ### OLS Integration
 

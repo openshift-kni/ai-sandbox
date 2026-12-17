@@ -185,7 +185,7 @@ tests:
   # ============================================================
   # T2: COMPREHENSIVE MERGE — all merge behaviors + safety
   #
-  # Fixture: partner-comprehensive/ (2 PolicyGenerator files)
+  # Fixture: partner-comprehensive/ (3 PolicyGenerator files)
   # Covers every merge scenario in one end-to-end session.
   #
   # Reference changes (12 source CRs + PG examples):
