@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://access.redhat.com/security/team/contact
+    about: Send security issues to Red Hat Product Security. Don't open a public issue for them.
+  - name: rh-telco plugin docs
+    url: https://github.com/openshift-kni/ai-sandbox/blob/main/agentic-plugins/rh-telco/README.md
+    about: Install, update and support scope for the plugin.

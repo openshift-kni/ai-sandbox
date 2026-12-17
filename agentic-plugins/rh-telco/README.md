@@ -84,8 +84,10 @@ for the full prerequisites, what a run does, and the validation hook.
 This plugin is a
 [Developer Preview](https://access.redhat.com/support/offerings/devpreview),
 so it isn't meant for production use. Support is best effort through
-[GitHub issues](https://github.com/openshift-kni/ai-sandbox/issues); you
-can't open a Red Hat support case for it. Report security issues to
+[GitHub issues](https://github.com/openshift-kni/ai-sandbox/issues/new?template=feedback.yml);
+you can't open a Red Hat support case for it. Issues are public, so don't
+include credentials, hostnames, IP addresses, cluster or customer names, or
+full policy files. Report security issues to
 [Red Hat Product Security](https://access.redhat.com/security/team/contact)
 instead of opening an issue.
 
