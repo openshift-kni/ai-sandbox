@@ -53,7 +53,7 @@ body:
     id: component-other
     attributes:
       label: Other plugin or skill
-      description: Only if you picked Other above.
+      description: Add details here if you picked Other above.
 
   - type: dropdown
     id: category
