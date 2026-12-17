@@ -7,7 +7,7 @@ body:
       value: |
         ### ⚠️ This repository is public
 
-        **Anyone on the internet can read this issue,** including its comments, attachments and edit history. Text you edit out later stays in the edit history until that revision is deleted.
+        **Anyone on the internet can read this issue,** including its comments, attachments and edit history. Even if you remove text in a later edit the original content stays in the edit history until that revision is deleted.
 
         **Don't include sensitive information.** That covers:
 
