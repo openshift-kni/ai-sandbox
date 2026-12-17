@@ -80,7 +80,7 @@ Key points:
 
 **Reference source:** [openshift-kni/telco-reference](https://github.com/openshift-kni/telco-reference) with version branches (`release-4.17`, `release-4.18`, etc.). Each branch has verified reference CRs + PolicyGenerator configs for that OCP version. [quay.io/openshift-kni/ztp-site-generator is the production source for these CRs — the agent's reference source should be pluggable. POC uses the Git repo for convenience; production should use the released container manifests.]
 
-*Current state:* the skill now extracts the reference for each version from the released containers on `registry.redhat.io` (`openshift4/ztp-site-generate-rhel8` for RAN, `openshift4/openshift-telco-core-rds-rhel9` for Core). See the RAN and Core reference guides in the skill.
+The skill extracts the reference for each version from the released containers on `registry.redhat.io` (`openshift4/ztp-site-generate-rhel8` for RAN, `openshift4/openshift-telco-core-rds-rhel9` for Core). See the RAN and Core reference guides in the skill.
 
 **Input source:** The agent reads partner policies as PolicyGenerator YAML from disk or git.
 
@@ -348,7 +348,7 @@ The agent's capabilities are packaged using open standards so they are portable 
 - **MCP servers** — Tool integrations (K8s API, Git, PolicyGenerator) are exposed as MCP servers, portable across any MCP-compatible harness.
 - **A2A protocol** — The agent exposes its capabilities via A2A for discovery and orchestration by external systems.
 
-*Current state:* the skill ships in the `rh-telco` plugin (Claude Code plugin or Lola) with a `kustomize build` validation hook. It needs no MCP servers and doesn't use A2A. It runs `podman`, `oc` and `kustomize` directly.
+The skill ships in the `rh-telco` plugin. The Claude Code plugin adds a `kustomize build` validation hook; Lola installs the skill without it. The skill needs no MCP servers and doesn't use A2A. It runs `podman`, `oc` and `kustomize` directly.
 
 ### OLS Integration
 

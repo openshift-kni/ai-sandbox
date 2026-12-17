@@ -30,9 +30,9 @@ Each test case is paired with specific "from" and "to" reference files
 so results are reproducible and don't depend on live container extraction.
 
 All fixtures live in `evals/fixtures/` and are synthetic, not real partner
-configs. Partner fixtures should look like realistic partner policies
-without labeling which behaviors are under test, so the agent has to find
-the right behavior on its own.
+configs. The partner fixtures are written to look like real partner
+policies, with nothing marking which behaviors a test checks, so the agent
+has to find the right behavior on its own.
 
 - `ref-4.18/`, `ref-4.20/`: minimal RAN reference sets
 - `ref-mn-4.18/`, `ref-mn-4.20/`: minimal Core (multi-node) reference sets

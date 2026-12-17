@@ -10,8 +10,9 @@ the skill, see:
   security, privacy and disclaimer section
 - [HOOKS.md](HOOKS.md): what the validation hook checks
 
-The plugin is a Developer Preview. It isn't meant for production use and has
-no Red Hat support cases.
+The plugin is a
+[Developer Preview](https://access.redhat.com/support/offerings/devpreview).
+It isn't meant for production use and has no Red Hat support cases.
 
 ## Models
 
@@ -44,8 +45,11 @@ What we recommend to partners:
   whatever LLM the agent is logged in to, so that login should be one the
   partner's organization issues and controls.
 - **Git access.** Read access to the policy repo is enough. The skill clones
-  into `/tmp/rds-merge-<target>-<timestamp>/`, writes only there and doesn't
-  push unless asked. Use a read-only token or deploy key.
+  into `/tmp/rds-merge-<target>-<timestamp>/` and doesn't push unless asked.
+  Use a read-only token or deploy key. Writing only to that directory is an
+  instruction to the skill, not something the agent enforces, so restrict
+  file and network access in the environment itself (see the README's
+  credentials and access control section).
 - **Other credentials.** Keep write-capable Git tokens, cloud credentials and
   kubeconfigs out of the environment. Add a hub kubeconfig only if you want
   VALIDATE, which runs server-side dry-runs and writes nothing to the
@@ -77,12 +81,14 @@ Don't push to a partner repo for them.
   PolicyGenerator file, a hook runs `kustomize build` on that file's
   directory, and the agent fixes what fails. Lola doesn't install the hook.
   The hook skips itself when the directory has no `kustomization.yaml` or
-  when `kustomize` or the PolicyGenerator plugin is missing. It doesn't check CR content or enum
-  values. See [HOOKS.md](HOOKS.md).
+  when `kustomize` or the PolicyGenerator plugin is missing. It doesn't check
+  CR content or enum values. See [HOOKS.md](HOOKS.md).
 - **Design rules.** Changes come from the RDS reference for the target
-  version. The skill doesn't add CRs the partner didn't have. It reports
-  missing required CRs as warnings and missing optional ones as notes, and it
-  flags version-pinned values for review instead of bumping them.
+  version. The skill doesn't add back CRs the partner left out. When the
+  reference replaces a CR the partner uses (a new API kind, for example), it
+  carries the replacement over. It reports missing required CRs as warnings
+  and missing optional ones as notes, and it flags version-pinned values for
+  review instead of bumping them.
 - **Partner customizations.** Patches, names, policy layout and
   MachineConfigPools stay as the partner had them. The skill asks about each
   conflict with a reference change. When it isn't sure, it keeps the
