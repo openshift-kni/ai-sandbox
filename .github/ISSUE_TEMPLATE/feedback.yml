@@ -22,7 +22,7 @@ body:
 
         If you post something sensitive by mistake, rotate the credential right away and assume someone has already copied it. Then edit it out and delete the old revision from the edit history, or ask a maintainer in this issue to do it.
 
-        Report security vulnerabilities to [Red Hat Product Security](https://access.redhat.com/security/team/contact), not here. The rh-telco plugin is a Developer Preview with best-effort support, so you can't open a Red Hat support case for it.
+        Report security vulnerabilities to [Red Hat Product Security](https://access.redhat.com/security/team/contact), not here. The rh-telco plugin is a Developer Preview release (see [support policy](https://access.redhat.com/support/offerings/devpreview)).
 
   - type: checkboxes
     id: confirm
